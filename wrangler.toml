@@ -1,0 +1,7 @@
+name = "sorry-tuba"
+compatibility_date = "2026-06-01"
+
+# Static-asset-only Worker: serve everything in ./public as a website.
+# This is what fixes the "Could not detect a directory containing static files" error.
+[assets]
+directory = "./public"

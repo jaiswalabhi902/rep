@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Tuba 💐</title>
+<style>
+  :root {
+    --pink: #ff7eb3;
+    --pink-deep: #ff4f93;
+    --yellow: #ffd54a;
+    --yellow-deep: #ffb800;
+    --white: #fff7fb;
+    --purple: #b97bff;
+    --blue: #6db4ff;
+    --coral: #ff8a65;
+    --leaf: #4caf6d;
+    --leaf-dark: #3a8b56;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 18%, #fff0f7 0%, #ffe3f1 32%, #f7d6ec 60%, #e9c4e6 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ---------- start overlay ---------- */
+  .start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: radial-gradient(circle at 50% 40%, #fff2f9 0%, #ffd9ee 55%, #e9bfe4 100%);
+    text-align: center;
+    transition: opacity 1s ease;
+    padding: 24px;
+  }
+  .start-screen.hide { opacity: 0; pointer-events: none; }
+  .start-screen h1 {
+    color: #c52e77;
+    font-size: clamp(22px, 6vw, 34px);
+    font-weight: 800;
+  }
+  .start-screen p {
+    color: #9c2f86;
+    font-size: clamp(14px, 3.4vw, 17px);
+    max-width: 320px;
+  }
+  .start-btn {
+    margin-top: 4px;
+    background: linear-gradient(135deg, #ff6fa8, #ff2e74);
+    color: #fff;
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 16px 40px;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(255,46,116,.4);
+    transition: transform .15s, box-shadow .2s;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  .start-btn:hover { transform: scale(1.06); }
+  .start-btn:active { transform: scale(.97); }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 10px 24px rgba(255,46,116,.4); }
+    50%     { box-shadow: 0 10px 34px rgba(255,46,116,.7); }
+  }
+
+  /* soft floating hearts in the background */
+  .bg-heart {
+    position: absolute;
+    bottom: -40px;
+    font-size: 22px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    animation-play-state: paused;
+    pointer-events: none;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(.6) rotate(0deg); opacity: 0; }
+    10%  { opacity: .5; }
+    90%  { opacity: .3; }
+    100% { transform: translateY(-105vh) scale(1) rotate(30deg); opacity: 0; }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  svg.bouquet {
+    width: 100%;
+    height: auto;
+    max-height: 86vh;
+    overflow: visible;
+    filter: drop-shadow(0 18px 26px rgba(180, 60, 140, .25));
+  }
+
+  /* ===== all timeline animations start PAUSED, freed when .playing is set ===== */
+  .stem, .leaf, .bloom, .sway, .breathe, .wrap, .message, .replay, .bg-heart {
+    animation-play-state: paused;
+  }
+  .playing .stem, .playing .leaf, .playing .bloom, .playing .sway,
+  .playing .breathe, .playing .wrap, .playing .message, .playing .replay,
+  .playing .bg-heart {
+    animation-play-state: running;
+  }
+
+  /* stems draw themselves in slowly and naturally */
+  .stem {
+    fill: none;
+    stroke: var(--leaf);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 460;
+    stroke-dashoffset: 460;
+    animation: drawStem 5s cubic-bezier(.45,.05,.35,1) forwards;
+  }
+  @keyframes drawStem { to { stroke-dashoffset: 0; } }
+
+  /* leaves unfurl gently */
+  .leaf {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transform: scale(0) rotate(-8deg);
+    animation: unfurlLeaf 2.4s cubic-bezier(.25,.9,.35,1) forwards;
+  }
+  @keyframes unfurlLeaf {
+    0%   { transform: scale(0) rotate(-8deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* each flower head blooms slowly & softly (no harsh bounce) */
+  .bloom {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+    opacity: 0;
+    animation: bloom 4s cubic-bezier(.22,.61,.36,1) forwards;
+  }
+  @keyframes bloom {
+    0%   { transform: scale(0); opacity: 0; }
+    25%  { opacity: 1; }
+    70%  { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* gentle, slow forever sway of each flower (natural breeze) */
+  .sway {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: sway 7s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-1.6deg); }
+    50%     { transform: rotate(1.6deg); }
+  }
+
+  /* petals softly "breathe" instead of spinning — looks alive, not mechanical */
+  .breathe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 6.5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { transform: scale(1) rotate(-1deg); }
+    50%     { transform: scale(1.035) rotate(1deg); }
+  }
+
+  /* wrap / ribbon grows in */
+  .wrap {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transform: scaleY(0);
+    animation: growWrap 3s cubic-bezier(.25,.9,.35,1) forwards;
+  }
+  @keyframes growWrap { to { transform: scaleY(1); } }
+
+  /* The message card */
+  .message {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-18px);
+    text-align: center;
+    opacity: 0;
+    animation: showMsg 4.5s ease forwards;
+    width: 92%;
+    pointer-events: none;
+  }
+  @keyframes showMsg {
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  .message .sorry {
+    font-size: clamp(26px, 7vw, 48px);
+    font-weight: 800;
+    letter-spacing: .5px;
+    color: #d62b73;
+    text-shadow: 0 2px 0 #fff, 0 6px 16px rgba(214,43,115,.3);
+  }
+  .message .sorry .name { color: #8e2ee0; }
+  .message .love {
+    margin-top: 8px;
+    font-size: clamp(18px, 4.5vw, 26px);
+    font-weight: 600;
+    color: #b3257f;
+  }
+  .message .love .big-heart {
+    display: inline-block;
+    animation: beat 1.1s ease-in-out infinite;
+    color: #ff2e74;
+  }
+  @keyframes beat {
+    0%,100% { transform: scale(1); }
+    25%     { transform: scale(1.25); }
+    40%     { transform: scale(1.05); }
+  }
+
+  .replay {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,.75);
+    border: 1.5px solid #ff9ec9;
+    color: #c52e77;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    opacity: 0;
+    animation: showMsg 1.5s ease forwards;
+    backdrop-filter: blur(4px);
+    transition: background .2s, transform .15s;
+  }
+  .replay:hover { background: #fff; transform: translateX(-50%) scale(1.05); }
+  .replay:active { transform: translateX(-50%) scale(.97); }
+</style>
+</head>
+<body>
+  <!-- start screen (needed so the song is allowed to play with sound) -->
+  <div class="start-screen" id="startScreen">
+    <h1>A little something for you, Tuba 💐</h1>
+    <p>Turn your sound on, then tap below.<br>The flowers will bloom with the song. 🌸</p>
+    <button class="start-btn" id="startBtn">🎵 Tap to begin</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="bouquet" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+      <!-- ============ STEMS (draw slowly, staggered) ============ -->
+      <g>
+        <path class="stem" d="M200,470 C198,360 195,300 195,150"  style="animation-delay:0s"/>
+        <path class="stem" d="M200,470 C190,360 150,290 120,200"  style="animation-delay:1.2s"/>
+        <path class="stem" d="M200,470 C205,360 230,290 270,200"  style="animation-delay:2s"/>
+        <path class="stem" d="M200,470 C185,370 130,330 95,265"   style="animation-delay:2.8s"/>
+        <path class="stem" d="M200,470 C215,370 270,330 305,265"  style="animation-delay:3.4s"/>
+        <path class="stem" d="M200,470 C195,380 165,330 150,250"  style="animation-delay:4s"/>
+        <path class="stem" d="M200,470 C205,380 235,330 250,250"  style="animation-delay:4.6s"/>
+      </g>
+
+      <!-- ============ LEAVES (unfurl) ============ -->
+      <g fill="var(--leaf)">
+        <ellipse class="leaf" cx="160" cy="330" rx="26" ry="12" transform="rotate(35 160 330)" style="animation-delay:6s"/>
+        <ellipse class="leaf" cx="245" cy="330" rx="26" ry="12" transform="rotate(-35 245 330)" style="animation-delay:6.6s" fill="var(--leaf-dark)"/>
+        <ellipse class="leaf" cx="135" cy="290" rx="22" ry="10" transform="rotate(55 135 290)" style="animation-delay:7.2s"/>
+        <ellipse class="leaf" cx="270" cy="290" rx="22" ry="10" transform="rotate(-55 270 290)" style="animation-delay:7.8s" fill="var(--leaf-dark)"/>
+      </g>
+
+      <!-- ============ FLOWER HEADS (bloom slowly one by one) ============ -->
+
+      <!-- WHITE flower (center, tallest) — blooms first -->
+      <g class="sway" style="animation-delay:14s">
+        <g class="bloom" style="animation-delay:9s">
+          <g class="breathe" style="animation-delay:13s">
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="var(--white)" stroke="#ffd9ee" stroke-width="1.5" transform="rotate(0 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="var(--white)" stroke="#ffd9ee" stroke-width="1.5" transform="rotate(45 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="var(--white)" stroke="#ffd9ee" stroke-width="1.5" transform="rotate(90 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="var(--white)" stroke="#ffd9ee" stroke-width="1.5" transform="rotate(135 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="#fffdfe" stroke="#ffe9f5" stroke-width="1" transform="rotate(22 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="#fffdfe" stroke="#ffe9f5" stroke-width="1" transform="rotate(67 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="#fffdfe" stroke="#ffe9f5" stroke-width="1" transform="rotate(112 195 150)"/>
+            <ellipse cx="195" cy="143" rx="15" ry="30" fill="#fffdfe" stroke="#ffe9f5" stroke-width="1" transform="rotate(157 195 150)"/>
+          </g>
+          <circle cx="195" cy="150" r="14" fill="var(--yellow-deep)"/>
+          <circle cx="195" cy="150" r="14" fill="url(#dots)"/>
+        </g>
+      </g>
+
+      <!-- PINK flower (left) -->
+      <g class="sway" style="animation-delay:16s">
+        <g class="bloom" style="animation-delay:12s">
+          <g class="breathe" style="animation-delay:16s">
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink)" transform="rotate(0 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink)" transform="rotate(45 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink)" transform="rotate(90 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink)" transform="rotate(135 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink-deep)" opacity=".5" transform="rotate(22 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink-deep)" opacity=".5" transform="rotate(67 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink-deep)" opacity=".5" transform="rotate(112 120 200)"/>
+            <ellipse cx="120" cy="195" rx="16" ry="30" fill="var(--pink-deep)" opacity=".5" transform="rotate(157 120 200)"/>
+          </g>
+          <circle cx="120" cy="200" r="13" fill="var(--yellow)"/>
+          <circle cx="120" cy="200" r="13" fill="url(#dots)"/>
+        </g>
+      </g>
+
+      <!-- YELLOW flower (right) -->
+      <g class="sway" style="animation-delay:18s">
+        <g class="bloom" style="animation-delay:15s">
+          <g class="breathe" style="animation-delay:19s">
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow)" transform="rotate(0 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow)" transform="rotate(40 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow)" transform="rotate(80 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow)" transform="rotate(120 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow-deep)" opacity=".45" transform="rotate(20 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow-deep)" opacity=".45" transform="rotate(60 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow-deep)" opacity=".45" transform="rotate(100 270 200)"/>
+            <ellipse cx="270" cy="195" rx="15" ry="29" fill="var(--yellow-deep)" opacity=".45" transform="rotate(140 270 200)"/>
+          </g>
+          <circle cx="270" cy="200" r="12" fill="#a65b1e"/>
+          <circle cx="270" cy="200" r="12" fill="url(#dots)"/>
+        </g>
+      </g>
+
+      <!-- PURPLE colourful flower -->
+      <g class="sway" style="animation-delay:20s">
+        <g class="bloom" style="animation-delay:18s">
+          <g class="breathe" style="animation-delay:21s">
+            <path d="M95,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--purple)" transform="rotate(0 95 265)"/>
+            <path d="M95,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--purple)" transform="rotate(72 95 265)"/>
+            <path d="M95,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--purple)" transform="rotate(144 95 265)"/>
+            <path d="M95,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--purple)" transform="rotate(216 95 265)"/>
+            <path d="M95,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--purple)" transform="rotate(288 95 265)"/>
+          </g>
+          <circle cx="95" cy="265" r="11" fill="var(--yellow)"/>
+        </g>
+      </g>
+
+      <!-- BLUE colourful flower -->
+      <g class="sway" style="animation-delay:22s">
+        <g class="bloom" style="animation-delay:21s">
+          <g class="breathe" style="animation-delay:24s">
+            <path d="M305,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--blue)" transform="rotate(0 305 265)"/>
+            <path d="M305,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--blue)" transform="rotate(72 305 265)"/>
+            <path d="M305,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--blue)" transform="rotate(144 305 265)"/>
+            <path d="M305,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--blue)" transform="rotate(216 305 265)"/>
+            <path d="M305,265 q-22,-22 0,-44 q22,22 0,44Z" fill="var(--blue)" transform="rotate(288 305 265)"/>
+          </g>
+          <circle cx="305" cy="265" r="11" fill="var(--yellow)"/>
+        </g>
+      </g>
+
+      <!-- CORAL filler flower (left) -->
+      <g class="sway" style="animation-delay:24s">
+        <g class="bloom" style="animation-delay:24s">
+          <g class="breathe" style="animation-delay:27s">
+            <ellipse cx="150" cy="245" rx="11" ry="20" fill="var(--coral)" transform="rotate(0 150 250)"/>
+            <ellipse cx="150" cy="245" rx="11" ry="20" fill="var(--coral)" transform="rotate(60 150 250)"/>
+            <ellipse cx="150" cy="245" rx="11" ry="20" fill="var(--coral)" transform="rotate(120 150 250)"/>
+          </g>
+          <circle cx="150" cy="250" r="8" fill="var(--white)"/>
+        </g>
+      </g>
+
+      <!-- deep-pink filler flower (right) -->
+      <g class="sway" style="animation-delay:26s">
+        <g class="bloom" style="animation-delay:26.5s">
+          <g class="breathe" style="animation-delay:29s">
+            <ellipse cx="250" cy="245" rx="11" ry="20" fill="var(--pink-deep)" transform="rotate(0 250 250)"/>
+            <ellipse cx="250" cy="245" rx="11" ry="20" fill="var(--pink-deep)" transform="rotate(60 250 250)"/>
+            <ellipse cx="250" cy="245" rx="11" ry="20" fill="var(--pink-deep)" transform="rotate(120 250 250)"/>
+          </g>
+          <circle cx="250" cy="250" r="8" fill="var(--yellow)"/>
+        </g>
+      </g>
+
+      <!-- ============ WRAP + RIBBON ============ -->
+      <g class="wrap" style="animation-delay:30s">
+        <path d="M150,300 L200,470 L250,300 Q200,330 150,300Z" fill="#ffe1ef" opacity=".9"/>
+        <path d="M130,320 L200,470 L150,300 Q140,312 130,320Z" fill="#ffd0e6" opacity=".95"/>
+        <path d="M270,320 L200,470 L250,300 Q260,312 270,320Z" fill="#ffd0e6" opacity=".95"/>
+        <path d="M150,300 L200,470 L250,300 Q200,330 150,300Z" fill="none" stroke="#ff9ec9" stroke-width="1.2" opacity=".6"/>
+        <path d="M180,408 q20,-14 40,0 q-12,10 -20,10 q-8,0 -20,-10Z" fill="var(--pink-deep)"/>
+        <path d="M200,415 q-26,8 -34,30 q22,-2 34,-18Z" fill="var(--pink-deep)"/>
+        <path d="M200,415 q26,8 34,30 q-22,-2 -34,-18Z" fill="var(--pink-deep)"/>
+        <circle cx="200" cy="414" r="7" fill="#ff2e74"/>
+      </g>
+
+      <defs>
+        <radialGradient id="dots">
+          <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="70%" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000" stop-opacity=".12"/>
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <!-- ============ MESSAGE (fades in near the end of the song) ============ -->
+    <div class="message" style="animation-delay:40s">
+      <div class="sorry">I'm sorry, <span class="name">Tuba</span></div>
+      <div class="love">I love you <span class="big-heart">❤</span></div>
+    </div>
+
+    <button class="replay" id="replayBtn" style="animation-delay:46s">Show me again 🌸</button>
+  </div>
+
+  <!-- the song -->
+  <audio id="song" src="ishq.mp3" preload="auto"></audio>
+
+  <script>
+    // ----- background floating hearts -----
+    const hearts = ['💗','💕','🌸','💖','🌷','💞'];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'bg-heart';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (14 + Math.random() * 22) + 'px';
+      h.style.animationDuration = (8 + Math.random() * 8) + 's';
+      h.style.animationDelay = (Math.random() * 10) + 's';
+      document.body.appendChild(h);
+    }
+
+    // ----- start the song's last 50s + the synced bloom -----
+    const SONG_LENGTH = 224;          // 3:44 in seconds
+    const LAST = 50;                  // play the final 50 seconds
+    const START_AT = SONG_LENGTH - LAST;   // 174s
+
+    const song = document.getElementById('song');
+    const startScreen = document.getElementById('startScreen');
+    const startBtn = document.getElementById('startBtn');
+    const stage = document.getElementById('stage');
+    const replayBtn = document.getElementById('replayBtn');
+
+    function begin() {
+      startScreen.classList.add('hide');
+      stage.classList.add('playing');     // releases all paused animations
+
+      try {
+        song.currentTime = START_AT;
+      } catch (e) { /* set again on canplay below */ }
+      song.volume = 0;
+      const p = song.play();
+      if (p) p.catch(() => {});
+
+      // gentle 2s fade-in of the music
+      let v = 0;
+      const fade = setInterval(() => {
+        v += 0.05;
+        song.volume = Math.min(v, 1);
+        if (v >= 1) clearInterval(fade);
+      }, 100);
+    }
+
+    // make sure we really start at 174s even if metadata loads late
+    song.addEventListener('loadedmetadata', () => {
+      if (stage.classList.contains('playing') && song.currentTime < START_AT - 1) {
+        song.currentTime = START_AT;
+      }
+    });
+
+    startBtn.addEventListener('click', begin);
+    replayBtn.addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>
