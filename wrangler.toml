@@ -1,4 +1,4 @@
-name = "sorry-tuba"
+name = "sorry"
 compatibility_date = "2026-06-01"
 
 # Static-asset-only Worker: serve everything in ./public as a website.
